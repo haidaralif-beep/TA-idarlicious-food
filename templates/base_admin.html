@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_base.css') }}">
+    {% block extra_style %}{% endblock %}
+</head>
+<body>
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-badge">A</div>
+            <div>Admin Dashboard</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}" class="nav-link {% block nav_dashboard %}{% endblock %}">Dashboard</a>
+            <a href="{{ url_for('menu') }}" class="nav-link {% block nav_menu %}{% endblock %}">Kelola Menu</a>
+            <a href="{{ url_for('admin_kategori_page') }}" class="nav-link {% block nav_kategori %}{% endblock %}">Kelola Kategori</a>
+            <a href="{{ url_for('admin_pesanan_page') }}" class="nav-link {% block nav_pesanan %}{% endblock %}">Manajemen Pesanan</a>
+            <a href="{{ url_for('admin_laporan_page') }}" class="nav-link {% block nav_laporan %}{% endblock %}">Laporan</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div>Halo, {{ session.nama }}</div>
+            <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

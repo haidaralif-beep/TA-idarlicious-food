@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Register - Idarlicious Food</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 420px;
+            padding: 36px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            box-sizing: border-box;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+        }
+
+        textarea {
+            min-height: 88px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 400;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+        }
+
+        .google-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #2563eb;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .google-link:hover {
+            text-decoration: underline;
+        }
+
+        .payment-field-group {
+            display: grid;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .payment-field-label {
+            display: block;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .payment-field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .payment-field-input:focus,
+        textarea.payment-field-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+        }
+
+        .payment-textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        .payment-map-card {
+            display: none;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .payment-map-card.active {
+            display: grid;
+        }
+
+        .payment-map-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .payment-map-copy {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .payment-map-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .payment-map-link.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .payment-map-frame {
+            width: 100%;
+            min-height: 220px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #e2e8f0;
+        }
+
+        .messages {
+            margin-bottom: 16px;
+        }
+
+        .alert {
+            background-color: #f8d7da;
+            color: #1a7631;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #c6f5d1;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .login-link {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .login-link a {
+            color: #667eea;
+            font-weight: 400;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Daftar Akun Pembeli</h1>
+            <p>Buat akun untuk mulai memesan makanan</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" autocomplete="off">
+            
+            <div class="form-group">
+                <label for="nama">Nama</label>
+                <input type="text" id="nama" name="nama" 
+                    autocomplete="name"
+                    placeholder="Nama lengkap">
+            </div>
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" 
+                    autocomplete="off"
+                    placeholder="Username untuk login" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" 
+                    autocomplete="new-password"
+                    placeholder="Minimal 6 karakter" required>
+            </div>
+
+            <div class="form-group">
+                <label class="payment-field-label" for="alamat">Alamat Lengkap</label>
+                <textarea id="alamat" class="payment-field-input payment-textarea" name="alamat" 
+                    autocomplete="street-address"
+                    rows="3"
+                    placeholder="Contoh: Jl. Merdeka No. 10, Cipageran, Cimahi Utara, Kota Cimahi, Jawa Barat" 
+                    required></textarea>
+                <div class="payment-map-card" id="register-map-card">
+                    <div class="payment-map-head">
+                        <p class="payment-map-copy">Alamat yang Anda isi akan langsung bisa dibuka di Google Maps oleh tim pengantaran.</p>
+                        <a href="#" target="_blank" rel="noopener noreferrer" class="payment-map-link disabled" id="register-map-link" aria-disabled="true">Buka Google Maps</a>
+                    </div>
+                    <iframe id="register-map-frame" class="payment-map-frame" title="Preview alamat pengiriman di Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="telp">Nomor Telepon</label>
+                <input type="text" id="telp" name="telp" 
+                    autocomplete="tel"
+                    placeholder="081234567890" 
+                    required 
+                    pattern="[0-9]{10,}" 
+                    title="Minimal 10 angka">
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <div class="login-link">
+            Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a>
+        </div>
+    </div>
+    <script>
+        const alamatRegisterInput = document.getElementById('alamat');
+        const registerMapCard = document.getElementById('register-map-card');
+        const registerMapLink = document.getElementById('register-map-link');
+        const registerMapFrame = document.getElementById('register-map-frame');
+
+        function normalizeAddressForMap(address) {
+            return address.trim().replace(/\s+/g, ' ');
+        }
+
+        function buildMapsSearchUrl(address) {
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(normalizeAddressForMap(address));
+        }
+
+        function buildMapsEmbedUrl(address) {
+            return 'https://maps.google.com/maps?q=' + encodeURIComponent(normalizeAddressForMap(address)) + '&output=embed';
+        }
+
+        function resetRegisterMap() {
+            registerMapCard.classList.remove('active');
+            registerMapFrame.removeAttribute('src');
+            registerMapLink.setAttribute('href', '#');
+            registerMapLink.setAttribute('aria-disabled', 'true');
+            registerMapLink.classList.add('disabled');
+        }
+
+        function updateRegisterMap() {
+            const value = String(alamatRegisterInput.value || '').trim();
+            if (!value) {
+                resetRegisterMap();
+                return;
+            }
+            registerMapCard.classList.add('active');
+            registerMapFrame.src = buildMapsEmbedUrl(value);
+            registerMapLink.href = buildMapsSearchUrl(value);
+            registerMapLink.setAttribute('aria-disabled', 'false');
+            registerMapLink.classList.remove('disabled');
+        }
+
+        if (alamatRegisterInput) {
+            alamatRegisterInput.addEventListener('input', updateRegisterMap);
+            updateRegisterMap();
+        }
+    </script>
+</body>
+</html>
+

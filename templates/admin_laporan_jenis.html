@@ -1,0 +1,129 @@
+{% extends 'base_admin.html' %}
+{% block title %}Laporan{% endblock %}
+{% block nav_laporan %}active{% endblock %}
+
+{% block extra_style %}
+<style>
+    .section {
+        background: #fff;
+        border: 1px solid #e6ebf2;
+        border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+
+    .section-title {
+        font-size: 26px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 14px;
+        line-height: 1.6;
+    }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .report-card {
+        border: 1px solid #e9edf5;
+        border-radius: 12px;
+        background: #fcfdff;
+        padding: 14px;
+        text-decoration: none;
+        color: inherit;
+        transition: transform .08s ease, box-shadow .08s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 106px;
+    }
+
+    .report-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 26px rgba(2, 6, 23, 0.08);
+    }
+
+    .report-card-title {
+        font-weight: 700;
+        font-size: 16px;
+        color: #0f172a;
+    }
+
+    .report-card-desc {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .report-card-action {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #1d4ed8;
+        font-size: 13px;
+    }
+
+    @media (max-width: 720px) {
+        .report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section-title">Laporan</div>
+    <div class="section-subtitle">
+        Pilih jenis laporan yang ingin kamu lihat. Data akan tampil setelah kamu memilih salah satu menu di bawah.
+    </div>
+
+    <div class="report-grid">
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='penjualan') }}">
+            <div class="report-card-title">Laporan Penjualan</div>
+            <div class="report-card-desc">Ringkasan omzet, pesanan, subtotal penjualan, dan tabel detail.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='pembayaran') }}">
+            <div class="report-card-title">Laporan Pembayaran</div>
+            <div class="report-card-desc">Metode pembayaran, status bayar, verifikasi, dan bukti pembayaran.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='login') }}">
+            <div class="report-card-title">Aktivitas Login User</div>
+            <div class="report-card-desc">Siapa saja yang login beserta waktu login dan IP.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='pengiriman') }}">
+            <div class="report-card-title">Laporan Pengiriman (Kurir)</div>
+            <div class="report-card-desc">Status pengiriman, waktu kirim/sampai, dan durasi antar.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='proses') }}">
+            <div class="report-card-title">Waktu Proses Pesanan</div>
+            <div class="report-card-desc">Pesanan selesai, rata-rata durasi, proses tercepat/terlama.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+
+        <a class="report-card" href="{{ url_for('admin_laporan_page', report='menu_terlaris') }}">
+            <div class="report-card-title">Laporan Menu Terlaris</div>
+            <div class="report-card-desc">Menu paling banyak terjual beserta total terjual dan omzet.</div>
+            <div class="report-card-action">Lihat data →</div>
+        </a>
+    </div>
+</section>
+{% endblock %}

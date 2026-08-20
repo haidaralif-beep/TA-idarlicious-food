@@ -1,0 +1,63 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Kelola Kategori{% endblock %}
+{% block nav_kategori %}active{% endblock %}
+
+{% block extra_style %}
+<style>
+    table {
+        min-width: 640px;
+    }
+
+    .input-text {
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="section-title">Manajemen Kategori</div>
+
+    <div style="margin: 0 0 12px;"></div>
+
+    <div style="margin-bottom: 12px;">
+        <form method="POST" action="{{ url_for('admin_add_kategori') }}" class="inline-form" style="max-width: 460px;">
+            <input name="nama_kategori" class="input-text" placeholder="Nama kategori baru" required>
+            <button class="btn btn-primary" type="submit">Tambah</button>
+        </form>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Kategori</th>
+                    <th>Jumlah Menu</th>
+                    <th style="text-align:right;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kategori %}
+                    <tr>
+                        <td>{{ k.id_kategori }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_edit_kategori', id_kategori=k.id_kategori) }}" class="inline-form">
+                                <input name="nama_kategori" value="{{ k.nama_kategori }}" class="input-text">
+                                <button type="submit" class="btn btn-primary">Simpan</button>
+                            </form>
+                        </td>
+                        <td>{{ k.jumlah_menu }}</td>
+                        <td style="text-align:right;">
+                            <form method="POST" action="{{ url_for('admin_delete_kategori', id_kategori=k.id_kategori) }}" style="display:inline;" onsubmit="return confirm('Hapus kategori ini?');">
+                                <button type="submit" class="btn btn-danger">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,351 @@
+{% extends 'base_admin.html' %}
+{% block title %}Aktivitas Login User{% endblock %}
+{% block nav_laporan %}active{% endblock %}
+
+{% block extra_style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_laporan_shared.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin_laporan_print.css') }}">
+
+<style>
+    .section {
+        background: #fff;
+        border: 1px solid #e6ebf2;
+        border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        padding: 18px;
+        margin-bottom: 18px;
+    }
+    .section-title {
+        font-size: 26px;
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+    .section-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 14px;
+        line-height: 1.6;
+    }
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+    .card {
+        border: 1px solid #e9edf5;
+        border-radius: 12px;
+        background: #fcfdff;
+        padding: 14px;
+    }
+    .label {
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 6px;
+    }
+    .value {
+        font-size: 30px;
+        font-weight: 500;
+        color: #0f172a;
+    }
+    .report-filter {
+        display: grid;
+        gap: 14px;
+    }
+    .report-filter-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .filter-preset-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #334155;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+    }
+    .filter-chip.active {
+        background: #e8f0ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+    }
+    .report-filter-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 12px;
+        align-items: end;
+    }
+    .filter-field label {
+        display: block;
+        color: #475569;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+    .filter-field input {
+        width: 100%;
+        padding: 11px 12px;
+        border-radius: 10px;
+        border: 1px solid #d8e1ed;
+        font-size: 14px;
+        color: #0f172a;
+        background: #fff;
+    }
+    .filter-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    .filter-btn-submit,
+    .filter-btn-reset,
+    .print-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .filter-btn-submit,
+    .print-trigger {
+        background: #2563eb;
+        color: #fff;
+    }
+    .filter-btn-reset {
+        background: #fff;
+        color: #334155;
+        border-color: #d8e1ed;
+    }
+    .filter-summary {
+        border: 1px solid #dbeafe;
+        background: #eff6ff;
+        color: #1e3a8a;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 860px; border-collapse: collapse; }
+    th, td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid #edf1f7;
+        vertical-align: top;
+    }
+    th {
+        font-size: 12px;
+        color: #334155;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+    }
+    .empty {
+        border: 1px dashed #c9d4e3;
+        color: #64748b;
+        border-radius: 10px;
+        padding: 18px;
+        text-align: center;
+        background: #fbfdff;
+    }
+    @media (max-width: 720px) {
+        .cards { grid-template-columns: 1fr; }
+        .report-filter-form { grid-template-columns: 1fr; }
+        .filter-actions { flex-wrap: wrap; }
+        table { min-width: 740px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="report-filter">
+        <div class="report-filter-head">
+            <div>
+                <div class="section-title" style="margin-bottom:6px;">Aktivitas Login User</div>
+                <div class="section-subtitle" style="margin-bottom:0;">
+                    Memantau aktivitas akun yang login pada periode terpilih.
+                </div>
+            </div>
+
+            <div class="filter-preset-row">
+                <a href="{{ url_for('admin_laporan_page', report='login', scope='all') }}"
+                   class="filter-chip {% if report_filters.scope == 'all' %}active{% endif %}">Semua</a>
+                <a href="{{ url_for('admin_laporan_page', report='login', scope='today') }}"
+                   class="filter-chip {% if report_filters.scope == 'today' %}active{% endif %}">Hari Ini</a>
+                <a href="{{ url_for('admin_laporan_page', report='login', scope='month') }}"
+                   class="filter-chip {% if report_filters.scope == 'month' %}active{% endif %}">Bulan Ini</a>
+            </div>
+        </div>
+
+        <form method="GET" class="report-filter-form">
+            <input type="hidden" name="report" value="login">
+            <input type="hidden" name="scope" value="custom">
+
+            <div class="filter-field">
+                <label for="start_date">Dari tanggal</label>
+                <input type="date" id="start_date" name="start_date" value="{{ report_filters.start_date_value or '' }}">
+            </div>
+
+            <div class="filter-field">
+                <label for="end_date">Sampai tanggal</label>
+                <input type="date" id="end_date" name="end_date" value="{{ report_filters.end_date_value or '' }}">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="filter-btn-submit">Terapkan</button>
+                <a href="{{ url_for('admin_laporan_page', report='login', scope='all') }}" class="filter-btn-reset">Reset</a>
+                <button type="button" class="print-trigger" data-print-report>Cetak PDF</button>
+            </div>
+        </form>
+
+        <div class="filter-summary">
+            Periode aktif: <strong>{{ report_filters.label }}</strong>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="cards">
+        <article class="card">
+            <div class="label">Total login</div>
+            <div class="value">{{ login_overview.total_login or 0 }}</div>
+        </article>
+        <article class="card">
+            <div class="label">User unik login</div>
+            <div class="value">{{ login_overview.total_user_login or 0 }}</div>
+        </article>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Waktu login</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in login_rows %}
+                    <tr>
+                        <td>{{ item.nama }}</td>
+                        <td>{{ item.username }}</td>
+                        <td>{{ (item.role or '-')|capitalize }}</td>
+                        <td>
+                            {% if item.login_at and item.login_at.strftime %}
+                                {{ item.login_at.strftime('%d-%m-%Y %H:%M') }}
+                            {% else %}
+                                {{ item.login_at or '-' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.ip_address or '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty">Belum ada aktivitas login pada periode ini.</div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="print-only-report">
+    <article class="print-sheet">
+        <header class="print-head">
+            <div class="print-store-name">{{ report_identity.store_name }}</div>
+            <div class="print-store-address">Jl. Sangkuriang Barat 3, Kel. Cipageran Kec. Cimahi Utara</div>
+
+            <div class="print-store-contact-row">
+                <div class="print-store-contact">Telp. 089604165606</div>
+                <div class="print-store-email">E-mail : idarlicious@gmail.com</div>
+            </div>
+
+            <div class="print-store-city">Kota Cimahi - 40511</div>
+
+            <div class="print-divider"></div>
+
+            <div class="print-doc-title">{{ report_identity.title or 'Aktivitas Login User' }}</div>
+            <div class="print-doc-period">
+                {% if report_identity.from_label and report_identity.from_label != '-' and report_identity.to_label and report_identity.to_label != '-' %}
+                    Di Buat Pada Pariode {{ report_identity.from_label }} sampai {{ report_identity.to_label }}
+                {% else %}
+                    Di Buat Pada Pariode {{ report_identity.period_label }}
+                {% endif %}
+            </div>
+        </header>
+
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Waktu login</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in login_rows %}
+                    <tr>
+                        <td>{{ item.nama }}</td>
+                        <td>{{ item.username }}</td>
+                        <td>{{ (item.role or '-')|capitalize }}</td>
+                        <td>
+                            {% if item.login_at and item.login_at.strftime %}
+                                {{ item.login_at.strftime('%d-%m-%Y %H:%M') }}
+                            {% else %}
+                                {{ item.login_at or '-' }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.ip_address or '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="print-empty">Belum ada data login pada periode ini.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="print-signature-wrap">
+            <div class="print-signature-box">
+                <div class="print-signature-date">{{ report_signature.generated_on }}</div>
+                <div class="print-signature-label">Dibuat oleh,</div>
+                <div class="print-signature-space"></div>
+                <div class="print-signature-name">{{ report_signature.created_by }}</div>
+                <div class="print-signature-role">{{ report_signature.role_label }}</div>
+            </div>
+        </div>
+    </article>
+</section>
+
+<script>
+    document.querySelectorAll('[data-print-report]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+</script>
+{% endblock %}

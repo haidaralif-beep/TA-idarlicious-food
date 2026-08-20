@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Masuk Kasir</title>
+    <style>
+        :root {
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --line: #e6ebf2;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2f6de4;
+            --danger: #ef4444;
+            --success: #16a34a;
+            --shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, #eaf2ff 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .shell {
+            max-width: 1160px;
+            margin: 18px auto 26px;
+            padding: 0 14px;
+        }
+
+        .topbar {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 500;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .user-label {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-soft {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .messages {
+            margin-bottom: 12px;
+        }
+
+        .alert {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #bae6fd;
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 14px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+        }
+
+        .panel + .panel {
+            margin-top: 14px;
+        }
+
+        .panel-header {
+            margin-bottom: 14px;
+        }
+
+        .panel-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .order-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .order-card {
+            border: 1px solid #e9edf5;
+            border-radius: 12px;
+            background: #fcfdff;
+            padding: 14px;
+        }
+
+        .order-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #edf1f7;
+            padding-bottom: 10px;
+        }
+
+        .order-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .order-date {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status-pill {
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            text-transform: capitalize;
+        }
+
+        .status-pill.menunggu,
+        .status-pill.menunggu-konfirmasi,
+        .status-pill.pending {
+            color: #92400e;
+            border-color: #fde68a;
+            background: #fef9c3;
+        }
+
+        .status-pill.diproses {
+            color: #0369a1;
+            border-color: #bae6fd;
+            background: #e0f2fe;
+        }
+
+        .status-pill.siap-dikirim {
+            color: #5b21b6;
+            border-color: #ddd6fe;
+            background: #f5f3ff;
+        }
+
+        .status-pill.siap-diambil {
+            color: #92400e;
+            border-color: #fcd34d;
+            background: #fef3c7;
+        }
+
+        .status-pill.dikirim {
+            color: #0f766e;
+            border-color: #99f6e4;
+            background: #ccfbf1;
+        }
+
+        .status-pill.sedang-di-antar {
+            color: #0f766e;
+            border-color: #99f6e4;
+            background: #ccfbf1;
+        }
+
+        .status-pill.selesai,
+        .status-pill.done {
+            color: #166534;
+            border-color: #bbf7d0;
+            background: #dcfce7;
+        }
+
+        .status-pill.dibatalkan,
+        .status-pill.invalid {
+            color: #b91c1c;
+            border-color: #fecaca;
+            background: #fee2e2;
+        }
+
+        .status-pill.valid {
+            color: #166534;
+            border-color: #bbf7d0;
+            background: #dcfce7;
+        }
+
+        .order-type-chip {
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .ringkasan {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.55;
+            margin-bottom: 10px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .meta-item {
+            border: 1px solid #edf1f7;
+            border-radius: 10px;
+            background: #fff;
+            padding: 10px;
+        }
+
+        .meta-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+
+        .meta-item strong {
+            display: block;
+            font-size: 13px;
+            line-height: 1.45;
+            text-transform: capitalize;
+            word-break: break-word;
+        }
+
+        .proof-row {
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .proof-link {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .proof-link:hover {
+            text-decoration: underline;
+        }
+
+        .invoice-row {
+            margin-top: 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .invoice-no {
+            font-size: 12px;
+            color: #475569;
+            font-weight: 500;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            padding: 6px 14px;
+        }
+
+        .invoice-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            font-size: 12px;
+            text-decoration: none;
+            background: #0f766e;
+            color: #fff;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .actions form {
+            display: block;
+        }
+
+        .note-box {
+            border: 1px solid #bae6fd;
+            background: #f0f9ff;
+            color: #075985;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .empty-box {
+            border: 1px dashed #c9d4e3;
+            color: #64748b;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            background: #fbfdff;
+        }
+
+        @media (max-width: 860px) {
+            .stats,
+            .meta-grid,
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .order-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div>
+                <div class="title">Pesanan Masuk</div>
+                <div class="subtitle">Kelola pesanan online, verifikasi pembayaran, dan pantau history transaksi yang sudah diambil kurir.</div>
+            </div>
+            <div class="top-actions">
+                <span class="user-label">Halo, {{ nama }}</span>
+                <a href="{{ url_for('dashboard_kasir') }}" class="btn btn-soft">Kembali Dashboard</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="stats">
+            <article class="stat-card">
+                <div class="stat-label">Total Pesanan Online</div>
+                <div class="stat-value">{{ order_summary.total or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Menunggu Verifikasi</div>
+                <div class="stat-value">{{ order_summary.waiting or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Sudah Diproses</div>
+                <div class="stat-value">{{ order_summary.processing or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Siap Dikirim</div>
+                <div class="stat-value">{{ order_summary.ready or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Sedang Diantar</div>
+                <div class="stat-value">{{ order_summary.delivering or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Selesai / Riwayat</div>
+                <div class="stat-value">{{ order_summary.history or 0 }}</div>
+            </article>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">Perlu Ditangani Kasir</div>
+                <div class="panel-subtitle">Bagian ini berisi pesanan yang masih menunggu verifikasi, sedang diproses, atau sudah siap diserahkan ke kurir.</div>
+            </div>
+            {% if active_orders %}
+                <div class="order-list">
+                    {% for order in active_orders %}
+                        {% set payment_method = order.metode_pembayaran_detail or order.metode_pembayaran or order.metode_bayar or '-' %}
+                        <article class="order-card">
+                            <div class="order-head">
+                                <div>
+                                    <div class="order-title">Pesanan #{{ order.id_pesanan }}</div>
+                                    <div class="order-date">
+                                        {{ order.nama_user }} |
+                                        {% if order.tgl_pesan and order.tgl_pesan.strftime %}
+                                            {{ order.tgl_pesan.strftime('%d %b %Y %H:%M') }}
+                                        {% else %}
+                                            {{ order.tgl_pesan }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <span class="order-type-chip">{{ order.jenis_pesanan or 'online' }}</span>
+                                    <span class="status-pill {{ order.status_pesanan|status_class }}">{{ order.status_pesanan|order_status_label }}</span>
+                                    <span class="status-pill {{ order.status_verifikasi|status_class }}">{{ order.status_verifikasi }}</span>
+                                </div>
+                            </div>
+
+                            <div class="ringkasan">{{ order.ringkasan_item or '-' }}</div>
+
+                            <div class="meta-grid">
+                                <div class="meta-item">
+                                    <span>Total Harga</span>
+                                    <strong>Rp {{ "{:,}".format(order.total_harga or 0) }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Metode</span>
+                                    <strong>{{ payment_method|upper }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Tipe Pesanan</span>
+                                    <strong>{{ (order.tipe_pesanan or 'delivery')|upper }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Status Bayar</span>
+                                    <strong>{{ order.status_bayar or '-' }}</strong>
+                                </div>
+                                {% if order.no_rek %}
+                                    <div class="meta-item">
+                                        <span>No. Rekening</span>
+                                        <strong>{{ order.no_rek }}</strong>
+                                    </div>
+                                {% endif %}
+                                {% if order.alamat_pengirim %}
+                                    <div class="meta-item">
+                                        <span>Alamat Pengirim</span>
+                                        <strong>{{ order.alamat_pengirim|shipping_address_html }}</strong>
+                                    </div>
+                                {% endif %}
+                                <div class="meta-item">
+                                    <span>No. Telp Pelanggan</span>
+                                    <strong>{{ order.telp if order.telp else 'Tidak tersedia' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="proof-row">
+                                {% if order.bukti_pembayaran %}
+                                    <a class="proof-link" href="{{ url_for('static', filename='uploads/' ~ order.bukti_pembayaran) }}" target="_blank" rel="noopener noreferrer">Lihat bukti pembayaran</a>
+                                {% else %}
+                                    <span class="order-date">Bukti pembayaran tidak tersedia.</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="invoice-row">
+                                <span class="invoice-no">Invoice #{{ order.id_pesanan }}</span>
+                                <a class="invoice-btn" href="{{ url_for('invoice_view', id_pesanan=order.id_pesanan) }}" target="_blank">Cetak Struk</a>
+                            </div>
+
+                            {% if order.status_pesanan == 'menunggu konfirmasi' %}
+                                <div class="actions">
+                                    <form method="POST" action="{{ url_for('verify_payment', id_pesanan=order.id_pesanan) }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit" class="btn btn-success" style="width:100%;">Verifikasi Pembayaran</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('verify_payment', id_pesanan=order.id_pesanan) }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <button type="submit" class="btn btn-danger" style="width:100%;">Tolak Pembayaran</button>
+                                    </form>
+                                </div>
+                            {% elif order.status_pesanan == 'diproses' %}
+                                <div class="actions">
+                                    <form method="POST" action="{{ url_for('kasir_update_order_status', id_pesanan=order.id_pesanan) }}">
+                                        <input type="hidden" name="action" value="mark_ready">
+                                        <button type="submit" class="btn btn-primary" style="width:100%;">
+                                            {% if order.tipe_pesanan == 'pickup' %}Siap Diambil{% else %}Siap Dikirim ke Kurir{% endif %}
+                                        </button>
+                                    </form>
+                                </div>
+                            {% elif order.status_pesanan == 'siap dikirim' %}
+                                <div class="note-box">
+                                    {% if order.nama_kurir %}
+                                        Pesanan ini sudah selesai disiapkan kasir dan akan diantar oleh kurir <strong>{{ order.nama_kurir }}</strong>.
+                                    {% else %}
+                                        Pesanan ini sudah selesai disiapkan kasir dan sedang menunggu kurir mengambilnya.
+                                    {% endif %}
+                                </div>
+                            {% elif order.status_pesanan == 'dikirim' %}
+                                <div class="note-box">
+                                    {% if order.nama_kurir %}
+                                        Pesanan ini sedang diantar oleh kurir <strong>{{ order.nama_kurir }}</strong>.
+                                    {% else %}
+                                        Pesanan ini sedang diantar oleh kurir.
+                                    {% endif %}
+                                </div>
+                            {% elif order.status_pesanan == 'siap diambil' %}
+                                <div class="note-box">Pesanan pickup siap diambil oleh pelanggan.</div>
+                            {% else %}
+                                <div class="note-box">Pesanan ini sudah diverifikasi dan diteruskan ke tahap proses berikutnya.</div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-box">Belum ada pesanan online yang perlu ditangani.</div>
+            {% endif %}
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title">History Transaksi Online</div>
+                <div class="panel-subtitle">Pesanan yang sudah diambil kurir, sedang diantar, selesai, atau dibatalkan tetap disimpan di sini agar jejak transaksinya tidak hilang.</div>
+            </div>
+            {% if history_orders %}
+                <div class="order-list">
+                    {% for order in history_orders %}
+                        {% set payment_method = order.metode_pembayaran_detail or order.metode_pembayaran or order.metode_bayar or '-' %}
+                        <article class="order-card">
+                            <div class="order-head">
+                                <div>
+                                    <div class="order-title">Pesanan #{{ order.id_pesanan }}</div>
+                                    <div class="order-date">
+                                        {{ order.nama_user }} |
+                                        {% if order.tgl_pesan and order.tgl_pesan.strftime %}
+                                            {{ order.tgl_pesan.strftime('%d %b %Y %H:%M') }}
+                                        {% else %}
+                                            {{ order.tgl_pesan }}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <span class="order-type-chip">{{ order.jenis_pesanan or 'online' }}</span>
+                                    <span class="status-pill {{ order.status_pesanan|status_class }}">{{ order.status_pesanan|order_status_label }}</span>
+                                    {% if order.delivery_stage %}
+                                        <span class="status-pill {{ order.delivery_stage|status_class }}">{{ order.delivery_stage|delivery_status_label }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="ringkasan">{{ order.ringkasan_item or '-' }}</div>
+
+                            <div class="meta-grid">
+                                <div class="meta-item">
+                                    <span>Total Harga</span>
+                                    <strong>Rp {{ "{:,}".format(order.total_harga or 0) }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Metode</span>
+                                    <strong>{{ payment_method|upper }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Tipe Pesanan</span>
+                                    <strong>{{ (order.tipe_pesanan or 'delivery')|upper }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Kurir</span>
+                                    <strong>{{ order.nama_kurir or 'Belum tercatat' }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Status Bayar</span>
+                                    <strong>{{ order.status_bayar or '-' }}</strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Siap Dikirim</span>
+                                    <strong>
+                                        {% if order.tgl_siap_dikirim and order.tgl_siap_dikirim.strftime %}
+                                            {{ order.tgl_siap_dikirim.strftime('%d %b %Y %H:%M') }}
+                                        {% else %}
+                                            {{ order.tgl_siap_dikirim or '-' }}
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Waktu Antar</span>
+                                    <strong>
+                                        {% if order.tgl_dikirim and order.tgl_dikirim.strftime %}
+                                            {{ order.tgl_dikirim.strftime('%d %b %Y %H:%M') }}
+                                        {% else %}
+                                            {{ order.tgl_dikirim or '-' }}
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                                <div class="meta-item">
+                                    <span>Waktu Selesai</span>
+                                    <strong>
+                                        {% if order.tgl_selesai and order.tgl_selesai.strftime %}
+                                            {{ order.tgl_selesai.strftime('%d %b %Y %H:%M') }}
+                                        {% else %}
+                                            {{ order.tgl_selesai or '-' }}
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                                {% if order.alamat_pengirim %}
+                                    <div class="meta-item">
+                                        <span>Alamat Pengirim</span>
+                                        <strong>{{ order.alamat_pengirim|shipping_address_html }}</strong>
+                                    </div>
+                                {% endif %}
+                                <div class="meta-item">
+                                    <span>No. Telp Pelanggan</span>
+                                    <strong>{{ order.telp if order.telp else 'Tidak tersedia' }}</strong>
+                                </div>
+                            </div>
+
+                            <div class="proof-row">
+                                {% if order.bukti_pembayaran %}
+                                    <a class="proof-link" href="{{ url_for('static', filename='uploads/' ~ order.bukti_pembayaran) }}" target="_blank" rel="noopener noreferrer">Lihat bukti pembayaran</a>
+                                {% endif %}
+                            </div>
+
+                            {% if order.status_pesanan == 'dikirim' %}
+                                <div class="note-box">Pesanan ini sudah diambil kurir dan sedang dalam perjalanan ke pelanggan.</div>
+                            {% elif order.status_pesanan == 'selesai' %}
+                                <div class="note-box">Pesanan ini sudah selesai diantar. Riwayatnya tetap disimpan agar kasir bisa cek transaksi kapan saja.</div>
+                            {% elif order.status_pesanan == 'dibatalkan' %}
+                                <div class="note-box">Pesanan ini dibatalkan dan tetap tercatat sebagai history transaksi.</div>
+                            {% else %}
+                                <div class="note-box">Transaksi ini sudah berpindah dari antrian aktif kasir ke riwayat.</div>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-box">Belum ada history transaksi online yang diteruskan ke kurir.</div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>

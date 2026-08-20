@@ -1,0 +1,773 @@
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Kasir</title>
+    <style>
+        :root {
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --line: #e6ebf2;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2f6de4;
+            --primary-soft: #e8f0ff;
+            --danger: #ef4444;
+            --shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, #eaf2ff 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .shell {
+            max-width: 1180px;
+            margin: 18px auto 26px;
+            padding: 0 14px;
+        }
+
+        .topbar,
+        .section,
+        .stat-card {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .topbar {
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 500;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .user-label {
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-soft {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .messages {
+            margin-bottom: 12px;
+        }
+
+        .alert {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #bae6fd;
+            margin-bottom: 8px;
+        }
+
+        .section {
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .section-copy {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+
+        .filter-preset-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .filter-chip.active {
+            background: var(--primary-soft);
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-field {
+            min-width: 0;
+        }
+
+        .filter-field label {
+            display: block;
+            color: #475569;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .filter-field input {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #d8e1ed;
+            font-size: 14px;
+            color: #0f172a;
+            background: #fff;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .filter-summary {
+            margin-top: 14px;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            padding: 14px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 500;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 920px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px 12px;
+            border-bottom: 1px solid #edf1f7;
+            vertical-align: top;
+        }
+
+        th {
+            font-size: 12px;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .cell-center {
+            text-align: center;
+        }
+
+        .cell-right {
+            text-align: right;
+        }
+
+        .subtotal-row td {
+            font-weight: 700;
+            background: #f8fafc;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border: 1px solid #d8e1ed;
+            color: #334155;
+            background: #f8fafc;
+        }
+
+        .type-badge.online {
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+            background: #eff6ff;
+        }
+
+        .type-badge.offline {
+            color: #166534;
+            border-color: #bbf7d0;
+            background: #ecfdf5;
+        }
+
+        .empty-box {
+            border: 1px dashed #c9d4e3;
+            color: #64748b;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            background: #fbfdff;
+        }
+
+        .print-only-report {
+            display: none;
+        }
+
+        .print-sheet {
+            color: #111827;
+            background: #fff;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        .print-head {
+            display: block;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .print-logo {
+            width: 100%;
+            max-width: 82px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .print-title {
+            margin: 0 0 4px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #111827;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .print-subtitle {
+            margin: 0 0 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #374151;
+        }
+
+        .print-store-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #000;
+            margin: 0 0 4px;
+        }
+
+        .print-store-address,
+        .print-store-contact,
+        .print-store-email,
+        .print-store-city {
+            font-size: 13px;
+            font-weight: 400;
+            color: #000;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .print-store-contact-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .print-doc-title {
+            margin-top: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+        }
+
+        .print-doc-period {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+        }
+
+        .print-meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .print-meta-table td {
+            padding: 1px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            vertical-align: top;
+            color: #111827;
+        }
+
+        .print-meta-table td:first-child {
+            width: 128px;
+        }
+
+        .print-meta-table td:nth-child(2) {
+            width: 14px;
+            text-align: center;
+        }
+
+        .print-divider {
+            border-top: 2px solid #111827;
+            margin: 12px 0 16px;
+        }
+
+        .print-table {
+            width: 100%;
+            min-width: 0;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .print-table th,
+        .print-table td {
+            border: 1px solid #111827;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #111827;
+            word-wrap: break-word;
+        }
+
+        .print-table th {
+            background: #f3f4f6;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .print-table tfoot td {
+            font-weight: 700;
+            background: #f9fafb;
+        }
+
+        .print-cell-center {
+            text-align: center;
+        }
+
+        .print-cell-right {
+            text-align: right;
+        }
+
+        .print-empty {
+            text-align: center;
+            color: #6b7280;
+            padding: 14px;
+        }
+
+        .print-signature-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 32px;
+        }
+
+        .print-signature-box {
+            width: 250px;
+            text-align: center;
+            color: #111827;
+        }
+
+        .print-signature-date,
+        .print-signature-label {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .print-signature-space {
+            height: 72px;
+        }
+
+        .print-signature-name {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .print-signature-role {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #4b5563;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-actions {
+                flex-wrap: wrap;
+            }
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+
+            /* Hapus header/footer bawaan (jam/tulisan) di area margin saat print */
+            @top-left {
+                content: "";
+            }
+
+            @top-right {
+                content: "";
+            }
+
+            @bottom-left {
+                content: "";
+            }
+
+            @bottom-right {
+                content: "";
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+
+            .screen-only {
+                display: none !important;
+            }
+
+            .print-only-report {
+                display: block !important;
+            }
+
+            .print-head {
+                margin-bottom: 12px;
+            }
+
+            .print-title {
+                font-size: 20px;
+            }
+
+            .print-meta-table td,
+            .print-table th,
+            .print-table td {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell screen-only">
+        <div class="topbar">
+            <div>
+                <div class="title">Laporan Kasir</div>
+                <div class="subtitle">Lihat data penjualan yang sudah tercatat dan gunakan filter sesuai periode yang dibutuhkan.</div>
+            </div>
+            <div class="top-actions">
+                <span class="user-label">Halo, {{ nama }}</span>
+                <a href="{{ url_for('dashboard_kasir') }}" class="btn btn-soft">Dashboard</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="stats">
+            <article class="stat-card">
+                <div class="stat-label">Total Transaksi</div>
+                <div class="stat-value">{{ kasir_summary.total_transaksi or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Total Item Terjual</div>
+                <div class="stat-value">{{ kasir_summary.total_item_terjual or 0 }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Subtotal Penjualan</div>
+                <div class="stat-value">Rp {{ "{:,.0f}".format(kasir_summary.subtotal or 0) }}</div>
+            </article>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Filter Laporan</div>
+            <div class="section-copy">Gunakan filter untuk melihat data menu yang sudah terjual. Data di tabel dan PDF akan mengikuti periode yang dipilih.</div>
+
+            <div class="filter-preset-row">
+                <a href="{{ url_for('kasir_laporan_page', scope='all') }}" class="filter-chip {% if report_filters.scope == 'all' %}active{% endif %}">Semua</a>
+                <a href="{{ url_for('kasir_laporan_page', scope='today') }}" class="filter-chip {% if report_filters.scope == 'today' %}active{% endif %}">Hari Ini</a>
+                <a href="{{ url_for('kasir_laporan_page', scope='month') }}" class="filter-chip {% if report_filters.scope == 'month' %}active{% endif %}">Bulan Ini</a>
+            </div>
+
+            <form method="GET" class="filter-form">
+                <input type="hidden" name="scope" value="custom">
+                <div class="filter-field">
+                    <label for="start_date">Dari tanggal</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ report_filters.start_date_value or '' }}">
+                </div>
+                <div class="filter-field">
+                    <label for="end_date">Sampai tanggal</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ report_filters.end_date_value or '' }}">
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Terapkan</button>
+                    <a href="{{ url_for('kasir_laporan_page', scope='all') }}" class="btn btn-soft">Reset</a>
+                    <button type="button" class="btn btn-primary" data-print-report>Cetak PDF</button>
+                </div>
+            </form>
+
+            <div class="filter-summary">
+                Periode aktif: <strong>{{ report_filters.label }}</strong>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-title">Data Penjualan</div>
+            <div class="section-copy">Daftar menu yang sudah terjual pada periode terpilih.</div>
+
+            {% if report_sales_rows %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Jenis</th>
+                                <th>ID Pesanan</th>
+                                <th>Tanggal</th>
+                                <th>Pelanggan</th>
+                                <th>Menu</th>
+                                <th>Qty</th>
+                                <th>Harga</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in report_sales_rows %}
+                                <tr>
+                                    <td class="cell-center">{{ loop.index }}</td>
+                                    <td class="cell-center"><span class="type-badge {{ (item.jenis_pesanan or 'offline')|lower }}">{{ item.jenis_pesanan or 'offline' }}</span></td>
+                                    <td class="cell-center">#{{ item.id_pesanan }}</td>
+                                    <td class="cell-center">
+                                        {% if item.tgl_pesan and item.tgl_pesan.strftime %}
+                                            {{ item.tgl_pesan.strftime('%d-%m-%Y %H:%M') }}
+                                        {% else %}
+                                            {{ item.tgl_pesan }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.nama_pelanggan }}</td>
+                                    <td>{{ item.nama_menu }}</td>
+                                    <td class="cell-center">{{ item.jumlah or 0 }}</td>
+                                    <td class="cell-right">Rp {{ "{:,.0f}".format(item.harga or 0) }}</td>
+                                    <td class="cell-right">Rp {{ "{:,.0f}".format(item.line_total or 0) }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr class="subtotal-row">
+                                <td colspan="8" class="cell-right">Subtotal</td>
+                                <td class="cell-right">Rp {{ "{:,.0f}".format(report_sales_subtotal or 0) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-box">Belum ada data penjualan pada periode ini.</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="print-only-report">
+        <article class="print-sheet">
+            <header class="print-head">
+                <div class="print-store-name">{{ report_identity.store_name }}</div>
+                <div class="print-store-address">Jl. Sangkuriang Barat 3, Kel. Cipageran Kec. Cimahi Utara</div>
+
+                <div class="print-store-contact-row">
+                    <div class="print-store-contact">Telp. 089604165606</div>
+                    <div class="print-store-email">E-mail : idarlicious@gmail.com</div>
+                </div>
+
+                <div class="print-store-city">Kota Cimahi - 40511</div>
+
+                <div class="print-divider"></div>
+
+                <div class="print-doc-title">{{ report_identity.title or 'Laporan Penjualan' }}</div>
+                <div class="print-doc-period">
+                    {% if report_identity.from_label and report_identity.from_label != '-' and report_identity.to_label and report_identity.to_label != '-' %}
+                        Di Buat Pada Pariode {{ report_identity.from_label }} sampai {{ report_identity.to_label }}
+                    {% else %}
+                        Di Buat Pada Pariode {{ report_identity.period_label }}
+                    {% endif %}
+                </div>
+            </header>
+
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Jenis</th>
+                        <th>ID Pesanan</th>
+                        <th>Tanggal</th>
+                        <th>Pelanggan</th>
+                        <th>Menu</th>
+                        <th>Qty</th>
+                        <th>Harga</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_sales_rows %}
+                        <tr>
+                            <td class="print-cell-center">{{ loop.index }}</td>
+                            <td class="print-cell-center">{{ item.jenis_pesanan or 'offline' }}</td>
+                            <td class="print-cell-center">#{{ item.id_pesanan }}</td>
+                            <td class="print-cell-center">
+                                {% if item.tgl_pesan and item.tgl_pesan.strftime %}
+                                    {{ item.tgl_pesan.strftime('%d-%m-%Y %H:%M') }}
+                                {% else %}
+                                    {{ item.tgl_pesan }}
+                                {% endif %}
+                            </td>
+                            <td>{{ item.nama_pelanggan }}</td>
+                            <td>{{ item.nama_menu }}</td>
+                            <td class="print-cell-center">{{ item.jumlah or 0 }}</td>
+                            <td class="print-cell-right">Rp {{ "{:,.0f}".format(item.harga or 0) }}</td>
+                            <td class="print-cell-right">Rp {{ "{:,.0f}".format(item.line_total or 0) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="print-empty">Belum ada data penjualan pada periode ini.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="8" class="print-cell-right">Subtotal</td>
+                        <td class="print-cell-right">Rp {{ "{:,.0f}".format(report_sales_subtotal or 0) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="print-signature-wrap">
+                <div class="print-signature-box">
+                    <div class="print-signature-date">{{ report_signature.generated_on }}</div>
+                    <div class="print-signature-label">Dibuat oleh,</div>
+                    <div class="print-signature-space"></div>
+                    <div class="print-signature-name">{{ report_signature.created_by }}</div>
+                    <div class="print-signature-role">{{ report_signature.role_label }}</div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <script>
+        document.querySelectorAll('[data-print-report]').forEach(function(button) {
+            button.addEventListener('click', function() {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>

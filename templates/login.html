@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        :root {
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --line: #e6ebf2;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2f6de4;
+            --primary-soft: #e8f0ff;
+            --danger: #ef4444;
+            --shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, #eaf2ff 0%, var(--bg) 45%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+            color: var(--text);
+            font-weight: 400;
+        }
+
+        .container {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 520px;
+            padding: 32px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .login-header h1 {
+            color: var(--text);
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 400;
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8e1ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .password-field input[type="password"],
+        .password-field input[type="text"] {
+            padding-right: 88px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            width: auto;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid #d8e1ed;
+            background: #fff;
+            color: #334155;
+            font-size: 12px;
+        }
+
+        .password-toggle:hover {
+            opacity: 1;
+            background: #f8fafc;
+        }
+
+        .password-toggle.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+
+        button:hover {
+            opacity: 0.92;
+        }
+
+        .alert {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #fecaca;
+        }
+
+        .messages {
+            margin-bottom: 12px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab-btn {
+            border: 1px solid #d8e1ed;
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 400;
+            padding: 10px 12px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        .form-panel {
+            display: none;
+            margin-bottom: 14px;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .helper {
+            margin-top: 8px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .user-list-wrap {
+            margin-top: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 12px;
+            background: #fbfdff;
+        }
+
+        .user-list-wrap h3 {
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .user-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .user-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eef2ff;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        .user-list li:last-child {
+            border-bottom: none;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d8e1ed;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 88px;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea::placeholder {
+            color: #cbd5e1;
+        }
+
+        .payment-field-group {
+            display: grid;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .payment-field-label {
+            display: block;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .payment-field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #0f172a;
+            background: #ffffff;
+        }
+
+        .payment-field-input:focus,
+        textarea.payment-field-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
+        }
+
+        .payment-textarea {
+            min-height: 88px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .payment-map-card {
+            display: none;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .payment-map-card.active {
+            display: grid;
+        }
+
+        .payment-map-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .payment-map-copy {
+            margin: 0;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .payment-map-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .payment-map-link.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .payment-map-frame {
+            width: 100%;
+            min-height: 220px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            background: #e2e8f0;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-header">
+            <h1>Idarlicious Food</h1>
+            <p>Silakan login untuk melanjutkan</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div id="ajaxMessage"></div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn active" id="tabLogin">Login</button>
+            <button type="button" class="tab-btn" id="tabRegister">Register</button>
+        </div>
+
+        <div class="form-panel active" id="panelLogin">
+            <form method="POST" id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password" name="password" required>
+                        <button type="button" class="password-toggle" id="toggleLoginPassword" aria-label="Lihat password">Lihat</button>
+                    </div>
+                </div>
+
+                <button type="submit">Login</button>
+            </form>
+            <div class="helper">Belum punya akun? Pilih tab Register.</div>
+        </div>
+
+        <div class="form-panel" id="panelRegister">
+            <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+                <div class="form-group">
+                    <label for="reg_nama">Nama (opsional)</label>
+                    <input type="text" id="reg_nama" name="nama" placeholder="Nama lengkap">
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_username">Username</label>
+                    <input type="text" id="reg_username" name="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg_password">Password</label>
+                    <input type="password" id="reg_password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label class="payment-field-label" for="reg_alamat">Alamat</label>
+                    <textarea id="reg_alamat" class="payment-field-input payment-textarea" name="alamat" placeholder="Contoh: Jl. Merdeka No. 10, Cipageran, Cimahi Utara, Kota Cimahi, Jawa Barat" required></textarea>
+                    <div class="payment-map-card" id="register-map-card">
+                        <div class="payment-map-head">
+                            <p class="payment-map-copy">Alamat yang Anda isi akan langsung bisa dibuka di Google Maps oleh tim pengantaran.</p>
+                            <a href="#" target="_blank" rel="noopener noreferrer" class="payment-map-link disabled" id="register-map-link" aria-disabled="true">Buka Google Maps</a>
+                        </div>
+                        <iframe id="register-map-frame" class="payment-map-frame" title="Preview alamat pengiriman di Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg_telp">Nomor Telepon</label>
+                    <input type="text" id="reg_telp" name="telp" placeholder="Contoh: 081234567890" required pattern="[0-9]{10,}" title="Minimal 10 angka" inputmode="numeric">
+                </div>
+                <button type="submit">Register</button>
+            </form>
+            <div class="helper">Akun baru otomatis terdaftar sebagai pembeli.</div>
+        </div>
+    </div>
+
+    <script>
+        const tabLogin = document.getElementById('tabLogin');
+        const tabRegister = document.getElementById('tabRegister');
+        const panelLogin = document.getElementById('panelLogin');
+        const panelRegister = document.getElementById('panelRegister');
+        const registerForm = document.getElementById('registerForm');
+        const ajaxMessage = document.getElementById('ajaxMessage');
+        const userList = document.getElementById('userList');
+        const loginUsername = document.getElementById('username');
+        const loginPassword = document.getElementById('password');
+        const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+
+        function activateTab(name) {
+            const loginActive = name === 'login';
+            tabLogin.classList.toggle('active', loginActive);
+            tabRegister.classList.toggle('active', !loginActive);
+            panelLogin.classList.toggle('active', loginActive);
+            panelRegister.classList.toggle('active', !loginActive);
+        }
+
+        function showAjaxMessage(message, isError) {
+            ajaxMessage.innerHTML = '<div class="alert" style="' +
+                (isError
+                    ? 'background-color:#fef2f2;color:#991b1b;border-color:#fecaca;'
+                    : 'background-color:#ecfdf5;color:#166534;border-color:#bbf7d0;') +
+                '">' + message + '</div>';
+        }
+
+        const alamatLoginRegisterInput = document.getElementById('reg_alamat');
+        const loginRegisterMapCard = document.getElementById('register-map-card');
+        const loginRegisterMapLink = document.getElementById('register-map-link');
+        const loginRegisterMapFrame = document.getElementById('register-map-frame');
+
+        function normalizeAddressForMap(address) {
+            return address.trim().replace(/\s+/g, ' ');
+        }
+
+        function buildMapsSearchUrl(address) {
+            return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(normalizeAddressForMap(address));
+        }
+
+        function buildMapsEmbedUrl(address) {
+            return 'https://maps.google.com/maps?q=' + encodeURIComponent(normalizeAddressForMap(address)) + '&output=embed';
+        }
+
+        function resetLoginRegisterMap() {
+            loginRegisterMapCard.classList.remove('active');
+            loginRegisterMapFrame.removeAttribute('src');
+            loginRegisterMapLink.setAttribute('href', '#');
+            loginRegisterMapLink.setAttribute('aria-disabled', 'true');
+            loginRegisterMapLink.classList.add('disabled');
+        }
+
+        function updateLoginRegisterMap() {
+            const value = String(alamatLoginRegisterInput.value || '').trim();
+            if (!value) {
+                resetLoginRegisterMap();
+                return;
+            }
+            loginRegisterMapCard.classList.add('active');
+            loginRegisterMapFrame.src = buildMapsEmbedUrl(value);
+            loginRegisterMapLink.href = buildMapsSearchUrl(value);
+            loginRegisterMapLink.setAttribute('aria-disabled', 'false');
+            loginRegisterMapLink.classList.remove('disabled');
+        }
+
+        if (alamatLoginRegisterInput) {
+            alamatLoginRegisterInput.addEventListener('input', updateLoginRegisterMap);
+            updateLoginRegisterMap();
+        }
+
+        tabLogin.addEventListener('click', function () { activateTab('login'); });
+        tabRegister.addEventListener('click', function () { activateTab('register'); });
+
+        if (loginPassword && toggleLoginPassword) {
+            toggleLoginPassword.addEventListener('click', function () {
+                const isHidden = loginPassword.type === 'password';
+                loginPassword.type = isHidden ? 'text' : 'password';
+                toggleLoginPassword.textContent = isHidden ? 'Sembunyikan' : 'Lihat';
+                toggleLoginPassword.classList.toggle('active', isHidden);
+                toggleLoginPassword.setAttribute(
+                    'aria-label',
+                    isHidden ? 'Sembunyikan password' : 'Lihat password'
+                );
+            });
+        }
+
+        registerForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            ajaxMessage.innerHTML = '';
+            const formData = new FormData(registerForm);
+
+            try {
+                const response = await fetch(registerForm.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok || !data.ok) {
+                    showAjaxMessage(data.message || 'Gagal register', true);
+                    return;
+                }
+
+                const user = data.user;
+                if (userList) {
+                    const li = document.createElement('li');
+                    li.innerHTML = '<strong>' + user.username + '</strong>' +
+                        (user.nama ? ' - ' + user.nama : '');
+                    userList.prepend(li);
+                }
+
+                loginUsername.value = user.username;
+                registerForm.reset();
+                activateTab('login');
+                showAjaxMessage(data.message || 'Registrasi berhasil. Silakan login.', false);
+            } catch (err) {
+                showAjaxMessage('Terjadi error jaringan saat register', true);
+            }
+        });
+    </script>
+</body>
+</html>
+

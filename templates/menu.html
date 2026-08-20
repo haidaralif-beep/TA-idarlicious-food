@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Menu</title>
+    <style>
+        :root {
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --line: #e6ebf2;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2f6de4;
+            --primary-soft: #e8f0ff;
+            --danger: #ef4444;
+            --shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, #eaf2ff 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .messages { margin: 0 0 14px; }
+        .alert {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #bae6fd;
+            margin-bottom: 8px;
+        }
+
+        .empty-message {
+            background: #fff;
+            border: 1px dashed #c9d4e3;
+            color: #64748b;
+            padding: 24px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #ffffff;
+            border-right: 1px solid var(--line);
+            padding: 20px 16px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 26px;
+        }
+
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+        }
+
+        .sidebar-nav {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: #243046;
+            font-weight: 400;
+            font-size: 15px;
+            padding: 11px 12px;
+            border-radius: 10px;
+            display: block;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .main {
+            padding: 20px 24px 28px;
+        }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .hello {
+            color: #334155;
+            font-weight: 400;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+            background: var(--danger);
+            color: #fff;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 36px;
+            font-weight: 500;
+        }
+
+        .panel-copy {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-muted {
+            background: #e2e8f0;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        .add-form-wrap {
+            display: none;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .add-form-wrap.show {
+            display: block;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .add-form .field-wide {
+            grid-column: 1 / -1;
+        }
+
+        .add-form input,
+        .add-form select {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        .add-form-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin: 0 0 16px;
+        }
+
+        .summary-card {
+            border: 1px solid #e7edf6;
+            border-radius: 12px;
+            padding: 14px;
+            background: linear-gradient(180deg, #fdfefe 0%, #f8fbff 100%);
+        }
+
+        .summary-label {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .sub-panel {
+            border: 1px solid #e7edf6;
+            border-radius: 12px;
+            background: #fbfdff;
+            padding: 14px;
+            margin: 0 0 16px;
+        }
+
+        .sub-panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stock-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #f1d1d1;
+            background: #fff6f6;
+            flex-wrap: wrap;
+        }
+
+        .stock-item-main strong {
+            display: block;
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .stock-item-main span {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .stock-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .stock-pill.ok {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .stock-pill.low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .stock-pill.out {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid #edf1f7;
+            vertical-align: middle;
+        }
+
+        th {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: block;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .thumb-empty {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .name-cell {
+            font-size: 19px;
+            font-weight: 500;
+            color: #0f172a;
+        }
+
+        .kategori-pill {
+            display: inline-block;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #1e40af;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .harga-cell {
+            font-size: 28px;
+            font-weight: 500;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .aksi-cell {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            text-decoration: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .icon-btn.edit {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .icon-btn.delete {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: none;
+            cursor: pointer;
+        }
+
+        .buyer-shell {
+            max-width: 1200px;
+            margin: 26px auto;
+            padding: 0 16px;
+        }
+
+        .buyer-header {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .buyer-actions { display: flex; gap: 8px; }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .menu-card img { 
+            width: 100%; 
+            height: 180px; 
+            object-fit: cover; 
+        }
+
+        .card-body { 
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            gap: 4px;
+        }
+
+        .card-title { 
+            font-size: 16px; 
+            font-weight: 600; 
+            margin-bottom: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #0f172a;
+        }
+
+        .card-category {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 0;
+            font-weight: 500;
+        }
+
+        .card-description {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 32px;
+            flex-grow: 1;
+        }
+
+        .harga { 
+            color: #ef4444; 
+            font-size: 19px; 
+            font-weight: 700; 
+            margin: 4px 0 0 0;
+        }
+
+        .stok {
+            background: #f1f5f9;
+            color: #334155;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 500;
+            display: inline-block;
+            width: fit-content;
+            margin-top: 0;
+        }
+
+        .card-action {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 8px;
+        }
+
+        .card-action label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .card-action input[type="number"] {
+            width: 65px; 
+            padding: 6px 8px; 
+            border: 1px solid #d1d5db; 
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .bulk-action {
+            margin-top: 14px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .bulk-btn {
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        @media (max-width: 960px) {
+            .admin-layout { grid-template-columns: 1fr; }
+            .sidebar { position: static; height: auto; }
+            .main { padding: 16px; }
+            .panel-title { font-size: 30px; }
+        }
+
+        @media (max-width: 640px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .panel-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .add-form {
+                grid-template-columns: 1fr;
+            }
+            .buyer-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+
+        /* ==========================
+           Print PDF sheet (matching admin/kasir)
+           ========================== */
+        .screen-only { display: block; }
+        .print-only-report { display: none; }
+
+        .report-filter {
+            display: grid;
+            gap: 12px;
+            margin: 0 0 14px;
+        }
+
+        .report-filter-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .section-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .filter-preset-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .filter-chip.active {
+            background: #e8f0ff;
+            color: #1d4ed8;
+            border-color: #bfdbfe;
+        }
+
+        .report-filter-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-field {
+            min-width: 180px;
+            flex: 1;
+        }
+
+        .filter-field label {
+            display: block;
+            color: #475569;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid #d8e1ed;
+            font-size: 14px;
+            color: #0f172a;
+            background: #fff;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn-submit,
+        .filter-btn-reset,
+        .print-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .filter-btn-submit,
+        .print-trigger {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .filter-btn-reset {
+            background: #fff;
+            color: #334155;
+            border-color: #d8e1ed;
+        }
+
+        .filter-summary {
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 14px;
+        }
+
+        /* actual print styles */
+        .print-sheet {
+            color: #111827;
+            background: #fff;
+            font-family: "Times New Roman", Times, serif;
+        }
+
+        .print-head {
+            display: block;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .print-store-name {
+            font-size: 22px;
+            font-weight: 800;
+            color: #000;
+            margin: 0 0 4px;
+        }
+
+        .print-store-address,
+        .print-store-contact,
+        .print-store-email,
+        .print-store-city {
+            font-size: 13px;
+            font-weight: 400;
+            color: #000;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .print-store-contact-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .print-doc-title {
+            margin-top: 14px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+        }
+
+        .print-doc-period {
+            margin-top: 6px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #000;
+            text-align: center;
+        }
+
+        .print-title,
+        .print-subtitle,
+        .print-meta,
+        .print-logo {
+            display: none;
+        }
+
+        .print-meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .print-meta-table td {
+            padding: 1px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            vertical-align: top;
+            color: #111827;
+        }
+
+        .print-meta-table td:first-child { width: 128px; }
+
+        .print-divider {
+            border-top: 2px solid #111827;
+            margin: 12px 0 16px;
+        }
+
+        .print-table {
+            width: 100%;
+            min-width: 0;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .print-table th,
+        .print-table td {
+            border: 1px solid #111827;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #111827;
+            word-wrap: break-word;
+        }
+
+        .print-table th {
+            background: #f3f4f6;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .print-table tfoot td {
+            font-weight: 700;
+            background: #f9fafb;
+        }
+
+        .print-cell-center { text-align: center; }
+        .print-cell-right { text-align: right; }
+
+        .print-empty {
+            text-align: center;
+            color: #6b7280;
+            padding: 14px;
+        }
+
+        .print-signature-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 32px;
+        }
+
+        .print-signature-box {
+            width: 250px;
+            text-align: center;
+            color: #111827;
+        }
+
+        .print-signature-date,
+        .print-signature-label {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .print-signature-space { height: 72px; }
+
+        .print-signature-name {
+            border-top: 1px solid #111827;
+            padding-top: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .print-signature-role {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #4b5563;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+
+            @top-left { content: ""; }
+            @top-right { content: ""; }
+            @bottom-left { content: ""; }
+            @bottom-right { content: ""; }
+        }
+
+        @media print {
+            body { background: #fff; }
+
+            .sidebar,
+            .topbar,
+            .messages,
+            .screen-only {
+                display: none !important;
+            }
+
+            .print-only-report {
+                display: block !important;
+            }
+
+            .main {
+                padding: 0;
+            }
+
+            .print-sheet {
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+{% if session['role'] == 'admin' %}
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-badge">A</div>
+                <div>Admin Dashboard</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <a href="{{ url_for('menu') }}" class="nav-link active">Kelola Menu</a>
+                <a href="{{ url_for('admin_kategori_page') }}" class="nav-link">Kelola Kategori</a>
+                <a href="{{ url_for('admin_pesanan_page') }}" class="nav-link">Manajemen Pesanan</a>
+                <a href="{{ url_for('admin_laporan_page') }}" class="nav-link">Laporan</a>
+            </nav>
+        </aside>
+
+        <main class="main">
+            <div class="topbar">
+                <div class="hello">Halo, {{ session.nama }}</div>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                            <div class="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="panel screen-only">
+
+                <div class="report-filter">
+
+                    {% if menu_summary %}
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-label">Total Menu</div>
+                                <div class="summary-value">{{ menu_summary.total_menu or 0 }}</div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-label">Menu Habis</div>
+                                <div class="summary-value">{{ menu_summary.habis or 0 }}</div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-label">Masih Tersedia</div>
+                                <div class="summary-value">{{ menu_summary.tersedia or 0 }}</div>
+                            </div>
+
+                            <div class="summary-card">
+                                <div class="summary-label">Stok Menipis</div>
+                                <div class="summary-value">{{ menu_summary.stok_menipis or 0 }}</div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="report-filter-head">
+                        <div>
+                            <div class="section-title">Search / Filter Master Data Menu</div>
+                            <div class="section-subtitle">
+                                Pilih kategori & status, lalu gunakan tombol <strong>Cetak PDF</strong> untuk mencetak hasil sesuai filter.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <form method="GET" class="report-filter-form">
+                        <div class="filter-field">
+                            <label for="q">Search Menu</label>
+                            <input
+                                id="q"
+                                name="q"
+                                type="text"
+                                placeholder="Cari menu / deskripsi / kategori"
+                                value="{{ menu_filters.q if menu_filters else '' }}"
+                            >
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="id_kategori">Kategori</label>
+                            <select id="id_kategori" name="id_kategori">
+                                <option value="">Semua</option>
+                                {% for k in kategori or [] %}
+                                    <option value="{{ k.id_kategori }}"
+                                        {% if menu_filters and (menu_filters.id_kategori|string) == (k.id_kategori|string) %}selected{% endif %}
+                                    >{{ k.nama_kategori }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="filter-field">
+                            <label for="status">Status</label>
+                            <select id="status" name="status">
+                                <option value="all" {% if not menu_filters or menu_filters.status == 'all' %}selected{% endif %}>Semua</option>
+                                <option value="tersedia" {% if menu_filters and menu_filters.status == 'tersedia' %}selected{% endif %}>Tersedia</option>
+                                <option value="out" {% if menu_filters and menu_filters.status == 'out' %}selected{% endif %}>Habis</option>
+                                <option value="menipis" {% if menu_filters and menu_filters.status == 'menipis' %}selected{% endif %}>Menipis</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-actions">
+                            <button type="submit" class="filter-btn-submit">Terapkan</button>
+                            <a href="{{ url_for('menu') }}" class="filter-btn-reset">Reset</a>
+                            <button type="button" class="print-trigger" data-print-report>Cetak PDF</button>
+                        </div>
+                    </form>
+
+                    <div class="filter-summary">
+                        Periode aktif: <strong>{{ menu_filters.label if menu_filters else 'Semua menu' }}</strong>
+                    </div>
+                </div>
+
+
+                <div class="panel-head">
+                    <div>
+                        <h1 class="panel-title">Kelola Menu</h1>
+                        <div class="panel-copy">Pantau stok menu dari halaman ini, termasuk daftar menu yang sudah habis dan item yang stoknya mulai menipis.</div>
+                    </div>
+                    <button class="btn btn-primary" type="button" id="open-add-menu">+ Tambah Menu</button>
+                </div>
+
+                {% if out_of_stock_menus %}
+                    <section class="sub-panel">
+                        <div class="sub-panel-title">Menu Habis</div>
+                        <div class="panel-copy">Daftar ini memudahkan admin melihat menu apa saja yang perlu segera di-restock.</div>
+                        <div class="stock-list">
+                            {% for item in out_of_stock_menus %}
+                                <div class="stock-item">
+                                    <div class="stock-item-main">
+                                        <strong>{{ item.nama_menu }}</strong>
+                                        <span>{{ item.nama_kategori or '-' }}</span>
+                                    </div>
+                                    <span class="stock-pill out">
+                                        {% if item.stok is none %}
+                                            Ditandai habis
+                                        {% else %}
+                                            Stok {{ item.stok }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+
+                <div id="add-form-wrap" class="add-form-wrap">
+                    <form method="POST" action="{{ url_for('admin_add_menu') }}" enctype="multipart/form-data" class="add-form">
+                        <input type="text" name="nama_menu" placeholder="Nama menu" required>
+                        <input type="number" name="harga" min="0" placeholder="Harga" required>
+                        <input type="number" name="stok" min="0" placeholder="Stok" required>
+                        <select name="id_kategori" required>
+                            <option value="">Pilih kategori</option>
+                            {% for k in kategori or [] %}
+                                <option value="{{ k.id_kategori }}">{{ k.nama_kategori }}</option>
+                            {% endfor %}
+                        </select>
+                        <select name="status" required>
+                            <option value="tersedia">tersedia</option>
+                            <option value="habis">habis</option>
+                        </select>
+                        <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp">
+                        <input class="field-wide" type="text" name="deskripsi" placeholder="Deskripsi (opsional)">
+                        <div class="add-form-actions field-wide">
+                            <button type="submit" class="btn btn-primary">Simpan Menu</button>
+                            <button type="button" class="btn btn-cancel" id="cancel-add-menu">Batal</button>
+                        </div>
+                    </form>
+                </div>
+
+                {% if menu %}
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Gambar</th>
+                                    <th>Nama Menu</th>
+                                    <th>Kategori</th>
+                                    <th>Harga</th>
+                                    <th>Stok</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in menu %}
+                                    <tr>
+                                        <td>
+                                            {% if item.foto %}
+                                                <img src="{{ url_for('static', filename='uploads/' ~ item.foto) }}" alt="{{ item.nama_menu }}" class="thumb">
+                                            {% else %}
+                                                <div class="thumb-empty">No Img</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="name-cell">{{ item.nama_menu }}</td>
+                                        <td><span class="kategori-pill">{{ item.nama_kategori or '-' }}</span></td>
+                                        <td class="harga-cell">Rp {{ "{:,}".format(item.harga) }}</td>
+                                        <td>
+                                            {% if item.stok is none %}
+                                                Tidak dibatasi
+                                            {% else %}
+                                                {{ item.stok }}
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if item.is_out_of_stock %}
+                                                <span class="stock-pill out">Habis</span>
+                                            {% elif item.is_low_stock %}
+                                                <span class="stock-pill low">Menipis</span>
+                                            {% else %}
+                                                <span class="stock-pill ok">{{ item.status or 'tersedia' }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="aksi-cell">
+                                                <a href="{{ url_for('admin_edit_menu', id_menu=item.id_menu) }}" class="icon-btn edit" title="Edit">E</a>
+                                                <form method="POST" action="{{ url_for('admin_delete_menu', id_menu=item.id_menu) }}" onsubmit="return confirm('Hapus menu ini?');" style="margin:0;">
+                                                    <button type="submit" class="icon-btn delete" title="Hapus">X</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-message">Tidak ada menu tersedia saat ini.</div>
+                {% endif %}
+            </section>
+
+            {# Print-only sheet for admin #}
+            <section class="print-only-report">
+                <article class="print-sheet">
+                    <header class="print-head">
+                        <div class="print-store-name">{{ report_identity.store_name }}</div>
+                        <div class="print-store-address">Jl. Sangkuriang Barat 3, Kel. Cipageran Kec. Cimahi Utara</div>
+
+                        <div class="print-store-contact-row">
+                            <div class="print-store-contact">Telp. 089604165606</div>
+                            <div class="print-store-email">E-mail : idarlicious@gmail.com</div>
+                        </div>
+
+                        <div class="print-store-city">Kota Cimahi - 40511</div>
+
+                        <div class="print-divider"></div>
+
+                        <div class="print-doc-title">Laporan Menu</div>
+                        <div class="print-doc-period">
+                            {% if report_identity.from_label and report_identity.from_label != '-' and report_identity.to_label and report_identity.to_label != '-' %}
+                                Pada Pariode {{ report_identity.from_label }} - {{ report_identity.to_label }}
+                            {% else %}
+                                Pada Pariode {{ report_identity.period_label }}
+                            {% endif %}
+                        </div>
+                    </header>
+
+                    <table class="print-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Menu</th>
+                                <th>Kategori</th>
+                                <th>Harga</th>
+                                <th>Stok</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in menu %}
+                                <tr>
+                                    <td class="print-cell-center">{{ loop.index }}</td>
+                                    <td>{{ item.nama_menu }}</td>
+                                    <td>{{ item.nama_kategori or '-' }}</td>
+                                    <td class="print-cell-right">Rp {{ "{:,.0f}".format(item.harga or 0) }}</td>
+                                    <td class="print-cell-center">
+                                        {% if item.stok is none %}
+                                            Tidak dibatasi
+                                        {% else %}
+                                            {{ item.stok }}
+                                        {% endif %}
+                                    </td>
+                                    <td class="print-cell-center">
+                                        {% if item.is_out_of_stock %}
+                                            Habis
+                                        {% elif item.is_low_stock %}
+                                            Menipis
+                                        {% else %}
+                                            {{ item.status or 'tersedia' }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="print-empty">Belum ada data menu pada filter ini.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div class="print-signature-wrap">
+                        <div class="print-signature-box">
+                            <div class="print-signature-date">{{ report_signature.generated_on }}</div>
+                            <div class="print-signature-space"></div>
+                            <div class="print-signature-name">{{ report_signature.created_by }}</div>
+                            <div class="print-signature-role">{{ report_signature.role_label }}</div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </main>
+    </div>
+{% else %}
+
+    <div class="buyer-shell">
+        <div class="buyer-header">
+            <div>
+                <h1 style="font-size:28px;">Daftar Menu Tersedia</h1>
+                <p style="color:var(--muted);margin-top:4px;">Pilih menu yang ingin dipesan.</p>
+            </div>
+            <div class="buyer-actions">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Kembali</a>
+                <a href="{{ url_for('logout') }}" class="btn" style="background:#ef4444;color:#fff;">Logout</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if menu %}
+            <form method="POST" action="{{ url_for('pesan') }}">
+                <div class="menu-grid">
+                    {% for item in menu %}
+                        <div class="menu-card">
+                            {% if item.foto %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ item.foto) }}" alt="{{ item.nama_menu }}">
+                            {% else %}
+                                <div style="height:180px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#64748b;font-size:14px;">Tidak ada foto</div>
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="card-title">{{ item.nama_menu }}</div>
+                                <div class="card-category">{{ item.nama_kategori }}</div>
+                                <div class="card-description">{{ item.deskripsi if item.deskripsi else 'Tidak ada deskripsi' }}</div>
+                                <div class="harga">Rp {{ "{:,}".format(item.harga) }}</div>
+                                <span class="stok">Stok: {{ item.stok }}</span>
+                                <div class="card-action">
+                                    <label>
+                                        <input type="checkbox" name="id_menu" value="{{ item.id_menu }}">
+                                        Pilih
+                                    </label>
+                                    <input type="number" name="jumlah_{{ item.id_menu }}" min="1" max="{{ item.stok }}" value="1">
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="bulk-action">
+                    <button type="submit" class="bulk-btn">Pesan yang Dipilih</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty-message">Tidak ada menu tersedia saat ini.</div>
+        {% endif %}
+    </div>
+{% endif %}
+
+
+
+{% if session['role'] == 'admin' %}
+<script>
+    (function() {
+        const openBtn = document.getElementById('open-add-menu');
+        const cancelBtn = document.getElementById('cancel-add-menu');
+        const wrap = document.getElementById('add-form-wrap');
+        if (!openBtn || !cancelBtn || !wrap) {
+            return;
+        }
+        openBtn.addEventListener('click', function() {
+            wrap.classList.add('show');
+        });
+        cancelBtn.addEventListener('click', function() {
+            wrap.classList.remove('show');
+        });
+    })();
+</script>
+
+<script>
+    document.querySelectorAll('[data-print-report]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            window.print();
+        });
+    });
+
+</script>
+{% endif %}
+</body>
+</html>

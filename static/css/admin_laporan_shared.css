@@ -1,0 +1,53 @@
+/* Shared styles for admin report templates (status pill colors, proof link) */
+
+.status-pill.status-pending,
+.status-pill.status-menunggu,
+.status-pill.status-menunggu-konfirmasi,
+.status-pill.status-menunggu-kurir {
+    color: #92400e;
+    border-color: #fde68a;
+    background: #fef9c3;
+}
+
+.status-pill.status-valid,
+.status-pill.status-sudah-bayar,
+.status-pill.status-lunas,
+.status-pill.status-selesai {
+    color: #166534;
+    border-color: #bbf7d0;
+    background: #dcfce7;
+}
+
+.status-pill.status-invalid,
+.status-pill.status-ditolak,
+.status-pill.status-gagal,
+.status-pill.status-dibatalkan {
+    color: #991b1b;
+    border-color: #fecaca;
+    background: #fee2e2;
+}
+
+.status-pill.status-diproses,
+.status-pill.status-sedang-di-antar {
+    color: #0369a1;
+    border-color: #bae6fd;
+    background: #e0f2fe;
+}
+
+.status-pill.status-siap-dikirim,
+.status-pill.status-dikirim {
+    color: #5b21b6;
+    border-color: #ddd6fe;
+    background: #f5f3ff;
+}
+
+.proof-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.proof-link:hover {
+    text-decoration: underline;
+}

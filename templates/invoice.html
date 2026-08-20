@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ invoice.invoice_no }} - Bukti Transaksi</title>
+    <style>
+        body{ 
+            font-family: "Segoe UI",
+            Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f3f4f6; 
+            margin: 0; padding: 24px; 
+            color: #111827; 
+        }
+
+        .sheet{
+            max-width: 760px;
+            margin: 0 auto; 
+            background: #fff; 
+            border-radius: 10px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); 
+            padding: 22px; 
+        }
+
+        .top{
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            margin-bottom: 18px; 
+        }
+
+        .brand{ 
+            font-size: 24px; 
+            font-weight: 500; 
+        }
+
+        .meta{ 
+            font-size: 13px; 
+            color: #374151; 
+            line-height: 1.6; 
+            text-align: right; 
+        }
+
+        .section{ 
+            margin-top: 10px; 
+            font-size: 14px; 
+            color: #374151; 
+        }
+        
+        table{ 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 16px; 
+        }
+
+        th, td{ 
+            padding: 10px 8px; 
+            border-bottom: 1px solid #e5e7eb; 
+            font-size: 14px; text-align: left; 
+        
+        }
+
+        th:last-child, td:last-child{ 
+            text-align: right; 
+        }
+
+        .total{ 
+            margin-top: 12px; 
+            text-align: right; 
+            font-size: 20px; 
+            font-weight: 500; 
+            color: #dc2626; 
+        }
+
+        .actions{ 
+            margin-top: 18px; 
+            display: flex; 
+            justify-content: flex-end; 
+            gap: 8px; 
+        }
+        .btn{ 
+            padding: 9px 12px; 
+            border-radius: 8px; 
+            border: none; 
+            background: #2563eb; 
+            color: #fff; 
+            cursor: pointer; 
+            text-decoration: none; 
+            font-size: 13px; 
+            font-weight: 500; 
+        }
+
+        .btn.secondary{ 
+            background: #64748b; 
+        }
+
+        @media print{
+            body{ 
+                background: #fff; 
+                padding: 0; 
+            }
+
+            .sheet{ 
+                box-shadow: none; 
+                border-radius: 0; 
+                max-width: 100%; 
+            }
+            .actions{ 
+                display: none; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="top">
+            <div>
+                <div class="brand">idarlicious food</div>
+                <div class="section">Bukti Transaksi</div>
+            </div>
+            <div class="meta">
+                <div><strong>{{ invoice.invoice_no }}</strong></div>
+                <div>Tanggal: {{ invoice.tgl_pesan }}</div>
+                <div>Pelanggan: {{ invoice.nama_user }}</div>
+                <div>Status: {{ invoice.status_pesanan }}</div>
+                <div>Metode: {{ (invoice.metode_pembayaran or '-')|upper }}</div>
+                <div>Status Bayar: {{ invoice.status_bayar }}</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Menu</th>
+                    <th>Qty</th>
+                    <th>Harga</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in invoice.detail_items %}
+                    <tr>
+                        <td>{{ item.nama_menu }}</td>
+                        <td>{{ item.jumlah }}</td>
+                        <td>Rp {{ "{:,}".format(item.harga) }}</td>
+                        <td>Rp {{ "{:,}".format(item.jumlah * item.harga) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Sebelum baris total -->
+        <tr>
+            <td colspan="3" style="text-align: right; font-weight: 500;">Ongkos Kirim</td>
+            <td style="text-align: right;">Rp {{ "{:,}".format(invoice.ongkir if invoice.ongkir else 0) }}</td>
+        </tr>
+
+        <div class="total">Total: Rp {{ "{:,}".format(invoice.total_harga) }}</div>
+
+        <div class="actions">
+            <a class="btn secondary" href="{{ url_for('kasir_pesanan_masuk') }}">Kembali</a>
+            <button class="btn" onclick="window.print()">Cetak</button>
+        </div>
+    </div>
+</body>
+</html>
+

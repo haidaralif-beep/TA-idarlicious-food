@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pesanan</title>
+    <style>
+        :root {
+            --bg: #f3f5f8;
+            --card: #ffffff;
+            --line: #e6ebf2;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2f6de4;
+            --primary-soft: #e8f0ff;
+            --danger: #ef4444;
+            --success: #16a34a;
+            --shadow: 0 8px 22px rgba(2, 6, 23, 0.06);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at top right, #eaf2ff 0%, var(--bg) 45%);
+            color: var(--text);
+            min-height: 100vh;
+            font-weight: 400;
+        }
+
+        .shell {
+            max-width: 1200px;
+            margin: 16px auto 28px;
+            padding: 0 14px;
+        }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .title {
+            font-size: 34px;
+            font-weight: 400;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .user-label {
+            color: #334155;
+            font-size: 15px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-soft {
+            background: #fff;
+            color: #334155;
+            border: 1px solid #d8e1ed;
+        }
+
+        .messages { margin-bottom: 12px; }
+        .alert {
+            background-color: #e0f2fe;
+            color: #075985;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #bae6fd;
+            margin-bottom: 8px;
+        }
+
+        .summary-card,
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card {
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-title {
+            color: #065f46;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .summary-total {
+            color: #0f766e;
+            font-size: 22px;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .panel {
+            padding: 16px;
+        }
+
+        .panel-title {
+            font-size: 30px;
+            font-weight: 400;
+            margin-bottom: 12px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .filter-btn.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        .pesanan-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .pesanan-card {
+            border: 1px solid #e9edf5;
+            border-radius: 12px;
+            background: #fcfdff;
+            padding: 12px;
+        }
+
+        .pesanan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #edf1f7;
+            padding-bottom: 10px;
+        }
+
+        .pesanan-title h3 {
+            font-size: 21px;
+            font-weight: 400;
+            margin-bottom: 3px;
+        }
+
+        .pesanan-date {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .status-badge {
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1d4ed8;
+            text-transform: capitalize;
+            white-space: nowrap;
+        }
+
+        .status-diproses { color: #0369a1; border-color: #bae6fd; background: #e0f2fe; }
+        .status-menunggu,
+        .status-menunggu-konfirmasi { color: #92400e; border-color: #fde68a; background: #fef9c3; }
+        .status-siap-dikirim { color: #5b21b6; border-color: #ddd6fe; background: #f5f3ff; }
+        .status-siap-diambil { color: #92400e; border-color: #fcd34d; background: #fef3c7; }
+        .status-dikirim { color: #0f766e; border-color: #99f6e4; background: #ccfbf1; }
+        .status-selesai { color: #166534; border-color: #bbf7d0; background: #dcfce7; }
+        .status-dibatalkan { color: #991b1b; border-color: #fecaca; background: #fee2e2; }
+        .status-menunggu { color: #92400e; border-color: #fde68a; background: #fef9c3; }
+
+        .payment-mini {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #475569;
+            text-transform: capitalize;
+        }
+
+        .pesanan-detail { margin-bottom: 10px; }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 10px;
+            border: 1px solid #edf1f7;
+            border-radius: 9px;
+            background: #fff;
+            font-size: 14px;
+        }
+
+        .detail-item-name { font-weight: 500; }
+        .detail-item-qty { color: #64748b; font-size: 13px; margin-left: 6px; }
+        .detail-item-price { color: #1d4ed8; font-weight: 400; }
+
+        .review-box {
+            margin-top: 8px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+            padding: 10px;
+        }
+
+        .review-title {
+            font-size: 13px;
+            font-weight: 400;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+
+        .review-meta { font-size: 12px; color: #334155; }
+
+        .review-form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .review-form select,
+        .review-form input[type="text"] {
+            padding: 7px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        .review-form input[type="text"] {
+            min-width: 240px;
+            flex: 1;
+        }
+
+        .review-btn {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+        .cancel-info {
+            margin-bottom: 12px;
+            border: 1px solid #fecaca;
+            background: #fff1f2;
+            color: #991b1b;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .pesanan-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            border-top: 1px solid #edf1f7;
+            padding-top: 10px;
+        }
+
+        .total-harga label {
+            color: #64748b;
+            font-size: 13px;
+            display: block;
+        }
+
+        .total-harga .amount {
+            color: #1d4ed8;
+            font-size: 28px;
+            font-weight: 400;
+        }
+
+        .reorder-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .empty-message {
+            border: 1px dashed #c9d4e3;
+            color: #64748b;
+            border-radius: 10px;
+            padding: 24px;
+            text-align: center;
+            background: #fbfdff;
+        }
+
+        @media (max-width: 760px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .title { font-size: 28px; }
+
+            .summary-card,
+            .pesanan-header,
+            .pesanan-footer,
+            .detail-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        .btn,
+        .filter-btn,
+        .status-badge,
+        .invoice-no,
+        .invoice-btn,
+        .review-btn,
+        .reorder-btn {
+            font-weight: 400;
+        }
+
+        .title,
+        .panel-title,
+        .pesanan-title h3,
+        .summary-total,
+        .total-harga .amount,
+        .detail-item-price {
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div class="title">Riwayat</div>
+            <div class="top-actions">
+                <span class="user-label">Halo, {{ session.nama }}</span>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-soft">Kembali Dashboard</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="panel">
+            <h2 class="panel-title">Riwayat Pesanan Anda</h2>
+
+            <div class="filter-bar">
+                <a href="{{ url_for('riwayat', status='all') }}" class="filter-btn {% if active_status == 'all' %}active{% endif %}">Semua</a>
+                <a href="{{ url_for('riwayat', status='menunggu konfirmasi') }}" class="filter-btn {% if active_status == 'menunggu konfirmasi' %}active{% endif %}">Menunggu Konfirmasi</a>
+                <a href="{{ url_for('riwayat', status='diproses') }}" class="filter-btn {% if active_status == 'diproses' %}active{% endif %}">Diproses</a>
+                <a href="{{ url_for('riwayat', status='siap dikirim') }}" class="filter-btn {% if active_status == 'siap dikirim' %}active{% endif %}">Siap Dikirim</a>
+                <a href="{{ url_for('riwayat', status='dikirim') }}" class="filter-btn {% if active_status == 'dikirim' %}active{% endif %}">Dikirim</a>
+                <a href="{{ url_for('riwayat', status='selesai') }}" class="filter-btn {% if active_status == 'selesai' %}active{% endif %}">Selesai</a>
+                <a href="{{ url_for('riwayat', status='dibatalkan') }}" class="filter-btn {% if active_status == 'dibatalkan' %}active{% endif %}">Dibatalkan</a>
+            </div>
+
+            {% if pesanan %}
+                <div class="pesanan-list">
+                    {% for p in pesanan %}
+                        <article class="pesanan-card">
+                            <div class="pesanan-header">
+                                <div class="pesanan-title">
+                                    <h3>Pesanan #{{ p.id_pesanan }}</h3>
+                                    <span class="pesanan-date">{{ p.tgl_pesan }}</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <span class="status-badge status-{{ p.status_pesanan|status_class }}">{{ p.status_pesanan|order_status_label }}</span>
+                                    <div class="payment-mini">
+                                        {{ (p.metode_pembayaran or '-')|upper }} | {{ p.status_bayar or '-' }}
+                                    </div>
+                                    <div class="payment-mini">Verifikasi: {{ p.status_verifikasi or '-' }}</div>
+                                    <div class="payment-mini">Tipe: {{ p.tipe_pesanan|title or 'Delivery' }}</div>
+                                </div>
+                            </div>
+
+                            {% if p.status_pesanan == 'dibatalkan' %}
+                                <div class="cancel-info">Pesanan ini dibatalkan.</div>
+                            {% endif %}
+
+                            <div class="pesanan-detail">
+                                <div class="detail-item">
+                                    <div>
+                                        <span class="detail-item-name">Alamat Pengiriman</span>
+                                    </div>
+                                    <span class="detail-item-price" style="color:#334155;">{{ p.alamat_pengirim|shipping_address_html }}</span>
+                                    <div style="font-size:12px; color:#475569; margin-top:2px;">
+                                        📞 Telp kamu: {{ session.get('telp', 'Tidak tersedia') }}
+                                    </div>
+                                </div>
+                                {% for item in p.detail_items %}
+                                    <div class="detail-item">
+                                        <div>
+                                            <span class="detail-item-name">{{ item.nama_menu }}</span>
+                                            <span class="detail-item-qty">x{{ item.jumlah }}</span>
+                                        </div>
+                                        <span class="detail-item-price">Rp {{ "{:,}".format(item.harga) }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                            {% if p.status_pesanan == 'selesai' %}
+                                <div class="review-box">
+                                    {% if p.rating %}
+                                        <div class="review-title">Ulasan Anda</div>
+                                        <div class="review-meta">Rating: {{ p.rating }}/5</div>
+                                        <div class="review-meta">Komentar: {{ p.ulasan if p.ulasan else '-' }}</div>
+                                    {% else %}
+                                        <div class="review-title">Beri Rating dan Ulasan</div>
+                                        <form method="POST" action="{{ url_for('tambah_ulasan') }}" class="review-form">
+                                            <input type="hidden" name="id_pesanan" value="{{ p.id_pesanan }}">
+                                            <select name="rating" required>
+                                                <option value="">Rating</option>
+                                                <option value="5">5</option>
+                                                <option value="4">4</option>
+                                                <option value="3">3</option>
+                                                <option value="2">2</option>
+                                                <option value="1">1</option>
+                                            </select>
+                                            <input type="text" name="ulasan" placeholder="Tulis feedback singkat (opsional)">
+                                            <button type="submit" class="review-btn">Simpan Ulasan</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <div class="pesanan-footer">
+                                <div class="total-harga">
+                                    <label>Subtotal Menu</label>
+                                    <div style="font-size: 16px; color: #334155;">
+                                        Rp {{ "{:,}".format(p.total_harga - (p.ongkir if p.ongkir else 0)) }}
+                                    </div>
+                                    
+                                    {% if p.ongkir and p.ongkir > 0 %}
+                                        <label style="margin-top: 4px;">Ongkir</label>
+                                        <div style="font-size: 16px; color: #334155;">
+                                            Rp {{ "{:,}".format(p.ongkir) }}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <label style="margin-top: 4px;">Total</label>
+                                    <div class="amount">Rp {{ "{:,}".format(p.total_harga) }}</div>
+                                </div>
+                                {% if p.status_pesanan == 'selesai' %}
+                                    <form method="POST" action="{{ url_for('pesan_lagi', id_pesanan=p.id_pesanan) }}">
+                                        <button type="submit" class="reorder-btn">Pesan Lagi</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-message">
+                    <p>Anda belum memiliki riwayat pesanan.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
+

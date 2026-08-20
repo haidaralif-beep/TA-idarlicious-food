@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .logout-btn {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 400;
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #ff5252;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 400;
+            transition: background-color 0.3s;
+        }
+
+        .nav-btn:hover {
+            background-color: #764ba2;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .alert {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            background-color: #667eea;
+            color: white;
+            padding: 15px;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .card-body p {
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .card-body strong {
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .harga {
+            color: #ff6b6b;
+            font-size: 18px;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+
+        .stok {
+            background-color: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            color: #666;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .empty-message {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .bulk-action {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .bulk-btn {
+            padding: 10px 16px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>Pesan Makanan</h1>
+            <div class="user-info">
+                <span>Selamat datang, <strong>{{ session.nama }}</strong></span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="nav-buttons">
+            <a href="{{ url_for('dashboard') }}" class="nav-btn">Kembali</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <h2>Pesan Makanan</h2>
+
+        {% if menu %}
+            <form method="POST" action="{{ url_for('pesan') }}">
+                <div class="menu-grid">
+                    {% for item in menu %}
+                        <div class="menu-card">
+                            <div class="card-header">
+                                <strong>{{ item.nama_menu }}</strong>
+                            </div>
+                            <div class="card-body">
+                                <p><strong>Kategori:</strong> {{ item.nama_kategori }}</p>
+                                <p>{{ item.deskripsi if item.deskripsi else 'Tidak ada deskripsi' }}</p>
+                                <div class="harga">Rp {{ "{:,}".format(item.harga) }}</div>
+                                <span class="stok">Stok: {{ item.stok }}</span>
+                                <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+                                    <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                        <input type="checkbox" name="id_menu" value="{{ item.id_menu }}">
+                                        Pilih
+                                    </label>
+                                    <input type="number" name="jumlah_{{ item.id_menu }}" min="1" max="{{ item.stok }}" value="1" style="width: 70px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="bulk-action">
+                    <button type="submit" class="bulk-btn">Pesan yang Dipilih</button>
+                </div>
+            </form>
+        {% else %}
+            <div class="empty-message">
+                <p>Tidak ada menu tersedia untuk dipesan saat ini</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+

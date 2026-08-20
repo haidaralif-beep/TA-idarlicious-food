@@ -1,0 +1,221 @@
+/* Shared print styles for admin report templates */
+.print-only-report {
+  display: none;
+}
+
+/* Optional: used for the button */
+.print-trigger {
+  cursor: pointer;
+}
+
+  @media print {
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide Google Maps link in printed reports */
+  .google-maps-link {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Hide "Bukti" column/content in printed payment report */
+  .print-proof-col {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Hide admin layout chrome */
+  .sidebar,
+  .topbar,
+  .messages {
+    display: none !important;
+  }
+
+  /* Hide everything in main except print-only-report blocks */
+  .main > * {
+    display: none !important;
+  }
+  .main .print-only-report {
+    display: block !important;
+  }
+
+  .main {
+    padding: 0 !important;
+  }
+
+  /* A4 */
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+    @top-left {
+      content: "";
+    }
+    @top-right {
+      content: "";
+    }
+    @bottom-left {
+      content: "";
+    }
+    @bottom-right {
+      content: "";
+    }
+  }
+
+  /* Print sheet */
+  .print-sheet {
+    color: #111827;
+    background: #fff;
+    font-family: "Times New Roman", Times, serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-head {
+    display: block;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .print-store-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #000;
+    margin: 0 0 4px;
+  }
+
+  .print-store-address,
+  .print-store-contact,
+  .print-store-email,
+  .print-store-city {
+    font-size: 13px;
+    font-weight: 400;
+    color: #000;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .print-store-contact-row {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  .print-doc-title {
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #000;
+    text-align: center;
+  }
+
+  .print-doc-period {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #000;
+    text-align: center;
+  }
+
+  .print-divider {
+    border-top: 2px solid #111827;
+    margin: 10px 0 14px;
+  }
+
+  /* Print table */
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #111827;
+    padding: 6px 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #111827;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+
+  .print-table th {
+    background: #f3f4f6;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .print-table tfoot td {
+    font-weight: 700;
+    background: #f9fafb;
+  }
+
+  .print-cell-center {
+    text-align: center;
+  }
+
+  .print-cell-right {
+    text-align: right;
+  }
+
+  .print-empty {
+    text-align: center;
+    color: #6b7280;
+    padding: 14px;
+  }
+
+  /* Subtle page-break control */
+  .print-table tr {
+    page-break-inside: avoid;
+  }
+
+  /* Signature */
+  .print-signature-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+  }
+
+  .print-signature-box {
+    width: 250px;
+    text-align: center;
+    color: #111827;
+  }
+
+  .print-signature-date,
+  .print-signature-label {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .print-signature-space {
+    height: 72px;
+  }
+
+  .print-signature-name {
+    border-top: 1px solid #111827;
+    padding-top: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .print-signature-role {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #4b5563;
+  }
+}
+
+/* Screen defaults (prevent accidental display) */
+@media screen {
+  .print-only-report {
+    display: none;
+  }
+}
